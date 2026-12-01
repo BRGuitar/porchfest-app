@@ -88,8 +88,9 @@
   }
 }
 
-#admin-page-container {
-  background-color: #0a4358;
+/* The admin is responsive; undo the public site's 780px minimum width. */
+body:has(.admin-root) {
+  min-width: 0;
 }
 
 #home-banner {

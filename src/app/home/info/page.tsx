@@ -1,10 +1,12 @@
 import { Montserrat } from 'next/font/google';
 import { Lilita_One } from 'next/font/google';
+import { fetchSettings } from '@/lib/data';
 
 const montserrat = Montserrat({ weight: '500', subsets: ['latin'] });
 const lilita = Lilita_One({ weight: '400', subsets: ['latin'] });
 
-export default function Info() {
+export default async function Info() {
+  const settings = await fetchSettings();
   return (
     <main className='flex flex-col items-center'>
       <div
@@ -106,39 +108,45 @@ export default function Info() {
               make this a cherished community event.
             </div>
 
-            <div
-              className={
-                lilita.className +
-                ' mt-8 mb-2 w-5/6 rounded-t-lg border-b-2 border-b-dark-blue text-center text-3xl text-dark-blue'
-              }
-            >
-              BAND APPLICATION
-            </div>
+            {settings.band_application_url && (
+              <>
+                <div
+                  className={
+                    lilita.className +
+                    ' mt-8 mb-2 w-5/6 rounded-t-lg border-b-2 border-b-dark-blue text-center text-3xl text-dark-blue'
+                  }
+                >
+                  BAND APPLICATION
+                </div>
 
-            <div className='w-5/6 rounded-lg p-2 pt-0 text-center text-black'>
-              Want to perform at BG Porchfest? We are looking for a diverse
-              lineup of solo acoustic acts, duos, and full bands across all
-              genres to play for tips on neighborhood porches. If you would like
-              to be considered for this year’s schedule, please fill out our
-              online&nbsp;
-              <a
-                href='https://docs.google.com/forms/d/e/1FAIpQLSeumjFigLLXeVeLPkxTlj-It2ggyuXrvk6IXQInXRjve0YTnQ/viewform?pli=1'
-                target='_blank'
-                className='underline'
-              >
-                Band Application Form
-              </a>
-              . Space is limited, and we will follow up with selected performers
-              once the lineup is finalized.
-            </div>
+                <div className='w-5/6 rounded-lg p-2 pt-0 text-center text-black'>
+                  Want to perform at BG Porchfest? We are looking for a diverse
+                  lineup of solo acoustic acts, duos, and full bands across all
+                  genres to play for tips on neighborhood porches. If you would
+                  like to be considered for this year’s schedule, please fill
+                  out our online&nbsp;
+                  <a
+                    href={settings.band_application_url}
+                    target='_blank'
+                    className='underline'
+                  >
+                    Band Application Form
+                  </a>
+                  . Space is limited, and we will follow up with selected
+                  performers once the lineup is finalized.
+                </div>
+              </>
+            )}
 
             <div className='w-5/6 rounded-lg p-2 pt-8 text-center text-black'>
               We look forward to seeing you all this year!
             </div>
-            <div className='w-5/6 rounded-lg p-2 text-center text-black'>
-              For any inquiries, please email Brian Young at
-              brian_young3@yahoo.com
-            </div>
+            {settings.contact_email && (
+              <div className='w-5/6 rounded-lg p-2 text-center text-black'>
+                For any inquiries, please email {settings.contact_name || 'us'}{' '}
+                at {settings.contact_email}
+              </div>
+            )}
             <div className='w-5/6 rounded-lg p-2 text-center text-black'>
               - BG Porchfest Organizing Committee
             </div>

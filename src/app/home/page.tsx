@@ -1,8 +1,12 @@
 import '../globals.css';
 import PhotoGrid from '../ui/PhotoGrid';
 import Banner from '../ui/Banner';
+import { fetchSettings } from '@/lib/data';
+import { festivalYear, isCurrentYear } from '@/lib/format';
 
-export default function Home() {
+export default async function Home() {
+  const settings = await fetchSettings();
+  const { festival_date } = settings;
   return (
     <div className='w-full'>
       <div
@@ -19,7 +23,11 @@ export default function Home() {
         </div>
       </div>
       <PhotoGrid />
-      <Banner />
+      <Banner
+        year={festivalYear(festival_date)}
+        posterReady={isCurrentYear(settings.poster_year, festival_date)}
+        mapReady={isCurrentYear(settings.map_year, festival_date)}
+      />
     </div>
   );
 }

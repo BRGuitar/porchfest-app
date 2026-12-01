@@ -21,7 +21,7 @@ function NavLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function NavBar() {
+export default function NavBar({ dateLabel }: { dateLabel: string }) {
   const pathname = usePathname();
   const linkStyle = (linkName: string) =>
     clsx(
@@ -60,7 +60,7 @@ export default function NavBar() {
             }
           >
             <span className='px-1 text-4xl'>PORCHFEST</span>
-            <span className='px-1 text-xl'> | MAY 30, 2026</span>
+            <span className='px-1 text-xl'> | {dateLabel}</span>
           </Link>
         </div>
         <div className='hidden px-8 lg:block lg:text-white'>
