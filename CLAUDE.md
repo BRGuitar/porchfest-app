@@ -12,7 +12,7 @@ Website for **BG Porchfest**, a free, one-day live music festival held on neighb
 ## Commands
 
 ```bash
-npm run dev          # local dev server (needs .env.local with DATABASE_URL or POSTGRES_URL)
+npm run dev          # local dev server (needs .env.local with DATABASE_URL or POSTGRES_URL, plus ADMIN_PASSWORD for /admin)
 npm run build        # production build
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint flat config (eslint.config.mjs)
@@ -29,6 +29,10 @@ Dependencies are updated manually, typically once a year alongside the festival-
 - `src/app/home/*` is the public site: `page.tsx` (landing), `schedule/`, `map/`, `about/` (band list), `about/[band]/` (band detail, looked up by `bands.pagelink`), `info/`.
 - `src/app/home/layout.tsx` has the NavBar, sponsor tiles, and footer on every public page.
 - `src/app/admin/*` holds the admin CRUD for the `schedule` and `bands` tables.
+- **Admin auth** (shared password, the user's choice for now): `ADMIN_PASSWORD` env var (Vercel + `.env.local`). `/admin/login` sets a 30-day httpOnly cookie signed with HMAC keyed by the password (`src/lib/session.ts`); changing the password logs everyone out. Two layers, and both are required:
+  1. `src/proxy.ts` (Next 16's renamed middleware) redirects `/admin/*` (except `/admin/login`) without a valid session.
+  2. Every exported write in `data.ts` calls `requireAdmin()` (`src/lib/auth.ts`). Server actions are public endpoints callable from any URL, so **any new write must start with `await requireAdmin()`**.
+     If `ADMIN_PASSWORD` is unset, nobody can log in (fails closed). `session.ts` must not import `server-only` because the proxy uses it.
 - `src/app/ui/*` has the shared components and form components (forms use inline `'use server'` actions).
 - `src/lib/db.ts` holds the DB client (server-only). `src/lib/data.ts` has all DB reads and writes.
 - **Caching:** public DB-backed pages (`schedule`, `about`, `about/[band]`) are statically cached with `revalidate = 60`, and band pages are pre-built via `generateStaticParams`. Every write in `data.ts` must call `refreshPublicPages()` (`revalidatePath('/home', 'layout')`) so edits appear immediately. Admin pages are `force-dynamic` (set in `admin/layout.tsx`). `next build` queries the database to pre-render pages.
@@ -54,7 +58,6 @@ Year- and date-specific content is **hardcoded in many places**. When updating f
 
 ## Known issues / gotchas
 
-- **`/admin` has no authentication.** `isLoggedIn` is hardcoded to `true`, and anyone who finds the URL can edit or delete the schedule and bands. Treat this as a priority fix.
 - `Schedule.tsx` formats times with `toLocaleTimeString()` and strips `":00 PM"`, with "PM" hardcoded. Any AM time displays wrong.
 - The viewport is forced to `width: 780, initialScale: 0.5` in `src/app/layout.tsx` instead of being truly responsive.
 - Band photos in `public/bands` are multi-MB PNGs (`public/` is about 105MB). `next/image` optimizes what gets served, but prefer compressed JPG/WebP for new images.

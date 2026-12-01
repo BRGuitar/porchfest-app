@@ -100,13 +100,13 @@ function PhotoStrip({ hidden = false }: { hidden?: boolean }) {
 }
 
 // Continuously scrolling photo strip. The list is rendered twice and the track
-// slides left by exactly one copy's width, so the loop is seamless. Hovering
-// pauses it; with reduced motion enabled it becomes a scrollable row instead.
+// slides left by exactly one copy's width, so the loop is seamless. With
+// reduced motion enabled it becomes a scrollable row instead.
 export default function PhotoGrid() {
   return (
     <section className='bg-white pt-3' aria-label='Photos from past Porchfests'>
       <div className='overflow-hidden motion-reduce:overflow-x-auto'>
-        <div className='flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none'>
+        <div className='flex w-max animate-marquee motion-reduce:animate-none'>
           <PhotoStrip />
           <div className='flex motion-reduce:hidden'>
             <PhotoStrip hidden />

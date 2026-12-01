@@ -1,8 +1,12 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
+import { requireAdmin } from './auth';
 import { sql } from './db';
 import { Band, Performance } from './definitions';
 
+// Every exported write starts with `requireAdmin()`: server actions can be
+// called from any URL, so the /admin proxy check alone does not protect them.
+//
 // Caching: public pages are statically cached (ISR, see `revalidate` in each
 // page) so visitors don't wait on the database. Every write below calls
 // `refreshPublicPages()` so admin edits show up immediately. Admin pages are
@@ -63,6 +67,7 @@ export async function addToSchedule(
   endtime: string,
   location: string
 ) {
+  await requireAdmin();
   try {
     await sql`
     INSERT INTO schedule (band, starttime, endtime, location)
@@ -75,6 +80,7 @@ export async function addToSchedule(
 }
 
 export async function deleteFromSchedule(id: string) {
+  await requireAdmin();
   try {
     const rows =
       await sql`DELETE FROM schedule WHERE id = ${id} RETURNING band`;
@@ -93,6 +99,7 @@ export async function addToBandList(
   bio1: string,
   bio2 = ''
 ) {
+  await requireAdmin();
   try {
     await sql`
     INSERT INTO bands (name, imglink, pagelink, bio1, bio2)
@@ -106,6 +113,7 @@ export async function addToBandList(
 }
 
 export async function deleteFromBandList(id: string) {
+  await requireAdmin();
   try {
     const rows = await sql`DELETE FROM bands WHERE id = ${id} RETURNING name`;
     refreshPublicPages();
@@ -123,6 +131,7 @@ export async function updateBandFromBandList(
   pageLink: string,
   bio: string
 ) {
+  await requireAdmin();
   try {
     await sql`
     UPDATE bands
@@ -143,6 +152,7 @@ export async function updatePerformanceFromSchedule(
   endtime: string,
   location: string
 ) {
+  await requireAdmin();
   try {
     await sql`
     UPDATE schedule
